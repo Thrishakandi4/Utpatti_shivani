@@ -2,6 +2,7 @@ import React from 'react';
 import axios from 'axios';
 import {useState,useEffect} from 'react';
 import styles from './AssignedTasks.module.css';
+import { apiUrl } from '../api';
 
 const AssignedTasks=({userId, onBack})=>{
 const phases=["Backlog","In Progress","QA","Done"];
@@ -12,14 +13,14 @@ const [selectedTask,setSelectedTask]=useState(null);
 useEffect(()=>{
 const fetchUserAndTasks=async()=>{
 try{
-const userRes=await axios.get("https://utpatti-smart-project-management-1kwp.onrender.com/api/users");
+const userRes=await axios.get(apiUrl('/api/users'));
 const user=userRes.data.find(u=>u._id===userId);
 if(!user){
 console.log("User not found");
 return;
 }
 setUserName(user.name);
-const tasksRes=await axios.get("https://utpatti-smart-project-management-1kwp.onrender.com/api/tasks");
+const tasksRes=await axios.get(apiUrl('/api/tasks'));
 const userTasks=tasksRes.data.filter(task=>task.assignedto===user._id);
 const grouped={};
 phases.forEach(p=>grouped[p]=[]);
@@ -37,7 +38,7 @@ fetchUserAndTasks();
 
 const moveTask=async(taskId,newPhase)=>{
 try{
-await axios.put(`https://utpatti-smart-project-management-1kwp.onrender.com/api/tasks/${taskId}`,{status:newPhase});
+await axios.put(apiUrl(`/api/tasks/${taskId}`),{status:newPhase});
 const updated={...tasks};
 Object.keys(updated).forEach(phase=>{
 updated[phase]=updated[phase].filter(t=>t._id!==taskId);

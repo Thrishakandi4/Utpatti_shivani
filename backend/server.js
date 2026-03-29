@@ -19,12 +19,24 @@ const updateTask=require("./controllers/updateTask");
 
 
 const app=express();
-app.use(cors());
+const allowedOrigins=(process.env.FRONTEND_URL||"").split(",").map(origin=>origin.trim()).filter(Boolean);
+app.use(cors({
+    origin:allowedOrigins.length?allowedOrigins:true
+}));
 app.use(express.json());
 
-mongoose.connect(process.env.db_uri)
+app.get("/health",(req,res)=>{
+    return res.json({status:"ok"});
+});
+
+const dbUri=process.env.db_uri || "mongodb://127.0.0.1:27017/utpatti";
+if(!process.env.db_uri){
+    console.warn("db_uri not set. Using local MongoDB at mongodb://127.0.0.1:27017/utpatti");
+}
+
+mongoose.connect(dbUri)
 .then(()=>console.log("Connected to DataBase"))
-.catch(err=>console.error("Connection Error"))
+.catch(err=>console.error("Connection Error",err.message))
 
 app.post("/adduser",createUsers);
 app.get("/countusers",countUser);
@@ -47,8 +59,7 @@ app.get("/api/tasks", getTasks);
 app.get("/api/tasks/count", countTasks);
 app.get("/api/tasks/inprogress/count", inprogressCount);
 app.get("/api/tasks/done/count", doneTask);
-app.get("/api/tasks/count/Backlog", countTasks); // For Backlog count
-app.get("/api/tasks/count/QA", countTasks); // For QA count
+app.get("/api/tasks/count/:status", countTasks);
 app.delete("/api/users/:userId", deleteUser);
 app.put("/api/users/:userId", updateUser);
 app.put("/api/tasks/:taskId", updateTask);

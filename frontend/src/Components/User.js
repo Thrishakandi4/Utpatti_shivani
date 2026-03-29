@@ -4,6 +4,7 @@ import {useState,useEffect} from 'react';
 import AssignedTasks from './AssignedTasks';
 import styles from './User.module.css';
 import {Link} from 'react-router-dom';
+import { apiUrl } from '../api';
 
 const User=()=>{
     const [users,setUsers]=useState([]);
@@ -14,7 +15,7 @@ const User=()=>{
     useEffect(()=>{
         const fetchUsers=async()=>{
             try{
-                const res=await axios.get("https://utpatti-smart-project-management-1kwp.onrender.com/api/users");
+                const res=await axios.get(apiUrl('/api/users'));
                 setUsers(res.data);
             }
             catch(err){
@@ -27,7 +28,7 @@ const User=()=>{
     const handleDeleteUser=async(userId)=>{
         if(window.confirm("Are you sure you want to delete this user?")){
             try{
-                await axios.delete(`https://utpatti-smart-project-management-1kwp.onrender.com/api/users/${userId}`);
+                await axios.delete(apiUrl(`/api/users/${userId}`));
                 setUsers(users.filter(user=>user._id!==userId));
                 console.log("User deleted successfully");
             }
@@ -44,7 +45,7 @@ const User=()=>{
 
     const handleUpdateUser=async(userId)=>{
         try{
-            await axios.put(`https://utpatti-smart-project-management-1kwp.onrender.com/api/users/${userId}`, editData);
+            await axios.put(apiUrl(`/api/users/${userId}`), editData);
             setUsers(users.map(user=>user._id===userId ? {...user, ...editData} : user));
             setEditingUserId(null);
             alert("User updated successfully");
@@ -114,8 +115,9 @@ const User=()=>{
                                 value={editData.role}
                                 onChange={(e)=>setEditData({...editData, role:e.target.value})}
                             >
-                                <option value="user">user</option>
-                                <option value="admin">admin</option>
+                                <option value="Developer">Developer</option>
+                                <option value="Tester">Tester</option>
+                                <option value="Member">Member</option>
                             </select>
                         ) : user.role}
                     </td>

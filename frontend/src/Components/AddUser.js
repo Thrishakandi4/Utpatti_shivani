@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import axios from 'axios';
 import styles from './AddUser.module.css';
+import { apiUrl } from '../api';
 
 function AddUser({onClose}){
     const [form,setForm]=useState({name:'',email:'',role:'Developer'});
@@ -8,7 +9,7 @@ function AddUser({onClose}){
     const handleSubmit=async(e)=>{
         e.preventDefault();
         try{
-            await axios.post('https://utpatti-smart-project-management-1kwp.onrender.com/api/users',form);
+            await axios.post(apiUrl('/api/users'),form);
             alert('User created successfully!');
             onClose();
         }catch(error){

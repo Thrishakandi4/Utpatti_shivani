@@ -1,6 +1,7 @@
 import React,{useState,useEffect} from 'react';
 import axios from 'axios';
 import styles from './KanbanBoard.module.css';
+import { apiUrl } from '../api';
 const KanbanBoard=()=>{
 const phases=["Backlog","In Progress","QA","Done"];
 const [tasks,setTasks]=useState({});
@@ -10,8 +11,8 @@ useEffect(()=>{
 const fetchData=async()=>{
 try{
 const [tasksRes,usersRes]=await Promise.all([
-axios.get("https://utpatti-smart-project-management-1kwp.onrender.com/api/tasks"),
-axios.get("https://utpatti-smart-project-management-1kwp.onrender.com/api/users")
+axios.get(apiUrl('/api/tasks')),
+axios.get(apiUrl('/api/users'))
 ]);
 setUsers(usersRes.data);
 const grouped={};
@@ -33,7 +34,7 @@ return user?user.name:'Unknown User';
 };
 const moveTask=async(taskId,newPhase)=>{
 try{
-await axios.put(`http://localhost:5000/api/tasks/${taskId}`,{status:newPhase});
+await axios.put(apiUrl(`/api/tasks/${taskId}`),{status:newPhase});
 const updated={...tasks};
 Object.keys(updated).forEach(phase=>{
 updated[phase]=updated[phase].filter(t=>t._id!==taskId);

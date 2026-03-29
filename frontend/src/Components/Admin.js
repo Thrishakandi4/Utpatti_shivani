@@ -5,6 +5,7 @@ import AddUser from './AddUser';
 import AddTask from './AddTask';
 import axios from 'axios';
 import styles from './Admin.module.css';
+import { apiUrl } from '../api';
 function Admin(){
   const [view,setView]=useState('kanban');
   const [stats,setStats]=useState({totalTasks:0,totalUsers:0,backlog:0,inProgress:0,qa:0,done:0});
@@ -23,12 +24,12 @@ function Admin(){
   const fetchStats=async()=>{
     try{
       const [tasks,users,backlog,inProgress,qa,done]=await Promise.all([
-        axios.get('https://utpatti-smart-project-management-1kwp.onrender.com/api/tasks/count'),
-        axios.get('https://utpatti-smart-project-management-1kwp.onrender.com/api/users/count'),
-        axios.get('https://utpatti-smart-project-management-1kwp.onrender.com/api/tasks/count/Backlog'),
-        axios.get('https://utpatti-smart-project-management-1kwp.onrender.com/api/tasks/inprogress/count'),
-        axios.get('https://utpatti-smart-project-management-1kwp.onrender.com/api/tasks/count/QA'),
-        axios.get('https://utpatti-smart-project-management-1kwp.onrender.com/api/tasks/done/count')
+        axios.get(apiUrl('/api/tasks/count')),
+        axios.get(apiUrl('/api/users/count')),
+        axios.get(apiUrl('/api/tasks/count/Backlog')),
+        axios.get(apiUrl('/api/tasks/inprogress/count')),
+        axios.get(apiUrl('/api/tasks/count/QA')),
+        axios.get(apiUrl('/api/tasks/done/count'))
       ]);
       setStats({
         totalTasks:tasks.data.count,
